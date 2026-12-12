@@ -1,13 +1,15 @@
-package main
+package cmake
 
 import (
 	"context"
-	"github.com/Lithe-IDEA/Lithe-core-rust/shared/plugins/sdk/go/lithe"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Lithe-IDEA/Lithe-core-rust/shared/plugins/sdk/go/lithe"
+	"github.com/Lithe-IDEA/lithe-plugin-cpp/internal/process"
 )
 
 func TestArtifacts(t *testing.T) {
@@ -17,6 +19,7 @@ func TestArtifacts(t *testing.T) {
 		}
 	}
 }
+
 func TestStarters(t *testing.T) {
 	if os.Getenv("TEST_TOOL") == "" {
 		t.Skip("set TEST_TOOL=1")
@@ -27,7 +30,7 @@ func TestStarters(t *testing.T) {
 			defer cancel()
 			ws := t.TempDir()
 			dir := filepath.Join(ws, "new app")
-			if e := os.CopyFS(dir, os.DirFS("templates/"+lang)); e != nil {
+			if e := os.CopyFS(dir, os.DirFS("../../../templates/"+lang)); e != nil {
 				t.Fatal(e)
 			}
 			f, e := os.OpenFile(filepath.Join(dir, "CMakeLists.txt"), os.O_APPEND|os.O_WRONLY, 0644)
@@ -66,7 +69,7 @@ func TestStarters(t *testing.T) {
 				t.Fatal(e)
 			}
 			program := filepath.Join(ws, plan.Program)
-			result, e := tool(ctx, dir, nil, "cmake", "-E", "env", "--", program)
+			result, e := process.Run(ctx, dir, nil, "cmake", "-E", "env", "--", program)
 			if e != nil || result.ExitCode != 0 || !strings.Contains(result.Output, "Hello, Lithe!") {
 				t.Fatal(result, e)
 			}
@@ -74,7 +77,7 @@ func TestStarters(t *testing.T) {
 			if e != nil || len(cases.Tests) != 1 || cases.Tests[0].Case != "smoke" {
 				t.Fatal(cases, e)
 			}
-			res, e = tool(ctx, dir, nil, "ctest", "--test-dir", "build", "-R", "^smoke$", "--no-tests=error")
+			res, e = process.Run(ctx, dir, nil, "ctest", "--test-dir", "build", "-R", "^smoke$", "--no-tests=error")
 			if e != nil || res.ExitCode != 0 {
 				t.Fatal(res, e)
 			}

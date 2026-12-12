@@ -1,4 +1,4 @@
-"""Exercise a local lldb-dap with the program validated by build.decodeDebugPreparation."""
+"""Exercise a local lldb-dap with a Host Core prepared program."""
 import json
 import os
 from pathlib import Path
@@ -15,7 +15,7 @@ def debug_launch(adapter, ws, prepared):
             nonlocal seq
             seq += 1
             body = json.dumps(dict(seq=seq, type='request', command=command, arguments=arguments)).encode()
-            p.stdin.write(f'Content-Length: {len(body)}\r\n\r\n'.encode()+body)
+            p.stdin.write('Content-Length: {}\r\n\r\n'.format(len(body)).encode()+body)
             p.stdin.flush()
 
         def wait(name):

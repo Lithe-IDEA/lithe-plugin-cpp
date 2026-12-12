@@ -1,14 +1,13 @@
-package main
+package language
 
 import (
 	"encoding/json"
-	"os"
 
 	"github.com/Lithe-IDEA/Lithe-core-rust/shared/plugins/sdk/go/lithe"
 )
 
 // The host owns process lifetime and workspace trust. Never run a project binary here.
-func resolve(raw json.RawMessage, _ *lithe.Context) (any, error) {
+func Resolve(raw json.RawMessage, _ *lithe.Context) (any, error) {
 	var req struct {
 		ServerID string
 		Settings struct{ BackgroundIndex *bool }
@@ -28,15 +27,4 @@ func resolve(raw json.RawMessage, _ *lithe.Context) (any, error) {
 		args = append(args, "--background-index")
 	}
 	return map[string]any{"executable": map[string]string{"kind": "tool", "tool": "clangd"}, "arguments": args}, nil
-}
-func main() {
-	backend := lithe.NewBackend("cpp-support").Version("0.0.1")
-	if len(os.Args) == 2 && os.Args[1] == "--build" {
-		registerBuild(backend)
-		os.Exit(backend.Listen())
-	}
-	if err := backend.Function("launch.resolve", resolve); err != nil {
-		os.Exit(1)
-	}
-	os.Exit(backend.Listen())
 }
