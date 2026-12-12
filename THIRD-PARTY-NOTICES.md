@@ -1,8 +1,3 @@
-# Third-party notices
+# C++
 
-## Simple Icons
-
-The C++ brand icon in `icons/cplusplus.svg` is from the Simple Icons project. It is dedicated to the public domain under CC0 1.0 Universal.
-
-Source: https://github.com/simple-icons/simple-icons/blob/develop/icons/cplusplus.svg
-License: https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md
+The [C++ logo](https://github.com/isocpp/logos) was created by Jeremy Kratz and licensed by the [Standard C++ Foundation](https://isocpp.org/home/terms-of-use). No endorsement is implied.

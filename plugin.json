@@ -2,7 +2,6 @@
   "schemaVersion": 0,
   "id": "io.github.lithe-idea.cpp-support",
   "displayName": "C/C++",
-  "license": "Apache-2.0",
   "version": "0.0.1",
   "pluginAPIVersion": 0,
   "requires": {
@@ -473,6 +472,5 @@
         "transport": "stdio"
       }
     }
-  ],
-  "icon": "icons/cplusplus.svg"
+  ]
 }
