@@ -30,7 +30,7 @@ func resolve(raw json.RawMessage, _ *lithe.Context) (any, error) {
 	return map[string]any{"executable": map[string]string{"kind": "tool", "tool": "clangd"}, "arguments": args}, nil
 }
 func main() {
-	backend := lithe.NewBackend("cpp-support").Version("0.1.0")
+	backend := lithe.NewBackend("cpp-support").Version("0.0.1")
 	if len(os.Args) == 2 && os.Args[1] == "--build" {
 		registerBuild(backend)
 		os.Exit(backend.Listen())

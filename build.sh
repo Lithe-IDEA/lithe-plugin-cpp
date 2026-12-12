@@ -23,7 +23,7 @@ for os in darwin linux windows; do
   cp -R grammars templates l10n "$root/"
   sed "s|"bin/backend"|"bin/backend$suffix"|" plugin.json > "$root/plugin.json"
   CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -buildvcs=false -trimpath -o "$root/bin/backend$suffix" .
-  out="cpp-support-0.1.0-$tag.zip"
+  out="cpp-support-0.0.1-$tag.zip"
   (cd "$stage" && COPYFILE_DISABLE=1 zip -q -X -r "$out" "$id" && unzip -tq "$out")
   mv "$stage/$out" dist/
  done

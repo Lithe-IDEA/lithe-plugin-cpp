@@ -1,6 +1,6 @@
-# C/C++ Support — 0.1.0 development build
+# C/C++ Support — 0.0.1 preview
 
-本地开发包，未签名、未发布。请安装系统 clangd，确保 Lithe 能发现它；项目可提供 compile_commands.json。没有内置编译器或 clangd。头文件 .h 暂按 C++ 注册。 不会在运行时下载资源。
+预发布包，未签名。请安装系统 clangd，确保 Lithe 能发现它；项目可提供 compile_commands.json。没有内置编译器或 clangd。头文件 .h 暂按 C++ 注册。 不会在运行时下载资源。
 
 ## Build
 
