@@ -11,7 +11,7 @@ import (
 func resolve(raw json.RawMessage, _ *lithe.Context) (any, error) {
 	var req struct {
 		ServerID string
-		Settings map[string]bool
+		Settings struct{ BackgroundIndex *bool }
 	}
 	if json.Unmarshal(raw, &req) != nil {
 		return nil, lithe.NewPluginError("launch.invalidRequest", "Invalid launch request / 启动参数无效")
@@ -22,7 +22,7 @@ func resolve(raw json.RawMessage, _ *lithe.Context) (any, error) {
 		return nil, lithe.NewPluginError("launch.unknownLanguage", "Unknown language / 未知语言")
 	}
 	args := []string{"--log=error"}
-	if enabled, ok := req.Settings["backgroundIndex"]; ok && !enabled {
+	if enabled := req.Settings.BackgroundIndex; enabled != nil && !*enabled {
 		args = append(args, "--background-index=false")
 	} else {
 		args = append(args, "--background-index")

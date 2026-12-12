@@ -2,6 +2,21 @@
   "settings": {
     "backgroundIndex": {
       "title": "后台索引（重启语言服务生效）"
+    },
+    "debuggerPath": {
+      "title": "LLDB DAP 可执行文件"
+    }
+  },
+  "runConfigurationTypes": {
+    "cmake": {
+      "launch": {
+        "displayName": "CMake 应用程序",
+        "fields": {
+          "program": {
+            "title": "可执行文件"
+          }
+        }
+      }
     }
   }
 }

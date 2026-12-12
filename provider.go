@@ -42,7 +42,8 @@ func registerBuild(b *lithe.Backend) {
 		zh = strings.HasPrefix(locale, "zh")
 		return nil
 	})
-	err := b.Build(lithe.BuildProvider{Model: func(r lithe.BuildRequest, c *lithe.Context) (lithe.BuildModel, error) {
+	p := features(&workspace)
+	p.Model = func(r lithe.BuildRequest, c *lithe.Context) (lithe.BuildModel, error) {
 		if err := c.CheckCancelled(); err != nil {
 			return lithe.BuildModel{}, err
 		}
@@ -55,12 +56,15 @@ func registerBuild(b *lithe.Backend) {
 			return lithe.BuildModel{}, lithe.NewPluginError("model.invalidProject", message)
 		}
 		return m, c.CheckCancelled()
-	}})
-	if err != nil {
+	}
+	if err := b.Build(p); err != nil {
 		os.Exit(1)
 	}
 }
 func projectModel(workspace, instance string) (lithe.BuildModel, error) {
+	return readModel(workspace, instance, nil)
+}
+func readModel(workspace, instance string, deps *lithe.BuildDependencies) (lithe.BuildModel, error) {
 	var m lithe.BuildModel
 	if !filepath.IsAbs(workspace) || !fs.ValidPath(instance) || strings.Contains(instance, "\\") {
 		return m, fs.ErrInvalid
@@ -126,7 +130,8 @@ func projectModel(workspace, instance string) (lithe.BuildModel, error) {
 		var model struct {
 			Configurations []struct {
 				Projects []struct{ Name string }
-				Targets  []struct{ Name string }
+				Targets  []cmakeRef
+				Name     string
 			}
 		}
 		if err = readDocument(reply, obj.JSONFile, &model); err != nil {
@@ -139,7 +144,37 @@ func projectModel(workspace, instance string) (lithe.BuildModel, error) {
 		if len(cfg.Projects) > 0 {
 			name = cfg.Projects[0].Name
 		}
+		if len(cfg.Targets) > 8192 {
+			return m, fs.ErrInvalid
+		}
+		ids := map[string]string{}
+		if deps != nil {
+			for _, t := range cfg.Targets {
+				ids[t.ID] = t.Name
+			}
+		}
 		for _, target := range cfg.Targets {
+			if target.JSONFile != "" {
+				var info cmakeInfo
+				if e := readDocument(reply, target.JSONFile, &info); e != nil {
+					return m, e
+				}
+				if info.Name != target.Name {
+					return m, fs.ErrInvalid
+				}
+				if deps != nil {
+					node := lithe.BuildDependency{Name: info.Name, Scope: info.Type}
+					for _, dep := range info.Dependencies {
+						if child := ids[dep.ID]; child != "" {
+							node.Children = append(node.Children, lithe.BuildDependency{Name: child})
+						}
+					}
+					deps.Dependencies = append(deps.Dependencies, node)
+				}
+				if info.Type == "EXECUTABLE" && len(info.Artifacts) > 0 && validArtifact(info.Artifacts[0].Path) {
+					m.Targets = append(m.Targets, lithe.BuildTarget{Name: target.Name, Path: ".", Tags: []string{"application"}, Properties: map[string]any{"artifact": info.Artifacts[0].Path, "configuration": cfg.Name}})
+				}
+			}
 			names = append(names, target.Name)
 		}
 		break
