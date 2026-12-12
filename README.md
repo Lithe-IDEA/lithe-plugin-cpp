@@ -15,13 +15,19 @@ Go 1.27.4, bash, zip, unzip. Set LITHE_CORE to a clean local checkout at 7b9c5fd
 | Direct Apple clangd 21 C++ completion (integration_test.go) | passed | not run |
 | CMake File API and target build (provider_test.go, TEST_TOOL=1) | passed | not run |
 | Desktop install, grammar rendering, translation, multi-language session sharing, logs, uninstallation and read-only audit | pending | pending |
+| Automatic and saved manual launch, blocked untrusted run (tests/core_flow.py) | passed via Core | not run |
+| C and C++ templates, Configure, Build and CTest (features_test.go, tests/core_flow.py) | passed | not run |
+| Executable filtering and target dependencies (features_test.go) | passed | not run |
+| LLDB DAP stop at entry, resume and exit (tests/native_debug.py) | passed | not run |
 
-Basic lexical grammars only. CMake: Configure and Build use build/. Dynamic targets require an existing CMake File API codemodel v2 reply in build/. No test tree, debugger, or LSP selector yet. Use a trusted workspace. The host starts the Go backend (backend.launch) and server (languageServer.launch) on language activation. Settings take effect on restart.
+## Project workflows
 
-## Build provider
+Run CMake Configure explicitly, then refresh the model. Configure creates a client-lithe codemodel v2 query under build/. Only executable targets get automatic runs. Run and debug build the selected target first. A manual launch picks an existing binary. Dependencies show direct CMake target edges. CTest needs a configured project and built tests. Only the first configuration is selected in multi-config builds. Set LLDB_DAP to the absolute lldb-dap path for the optional debug test.
 
-process.build: on-demand own process (same binary, --build). Reads bounded files within the workspace. Task commands are executed by the host, not by model discovery. Verify desktop integration before release.
+## Host integration
 
-## Logging
+On macOS, run python3 -B tests/core_flow.py /absolute/path/to/backend /absolute/path/to/liblithe_core.dylib from the repo or extracted package (use the script's absolute path there). Tested against desktop Core 0dfed6aecc45c9da6ae054c334afe5d33dee3496. The test copies starters to temporary workspaces and emulates desktop target selection; it exercises real SDK stdio and Core planning/decoding, not GUI installation or clicks. Use TEST_TOOL=1 and LSP_BIN together with go test -race -count=1 -timeout 155s ./... for local tools.
 
-Backend: SDK litheLogging v0, launch.resolve success INFO; launch.invalidRequest / launch.unknownLanguage ERROR, cancellation not failure. Host observes server startup and lifecycle in the plugin channel. No custom log files, high-frequency handlers or fallback paths. Verify failure, shutdown, cancellation and log routing in Lithe before release.
+## Permissions and logging
+
+project.generate provides offline starters, process.build runs user-requested project tools in trusted workspaces, debug.launch starts the configured adapter. Project tools may execute project code and use the network. Model discovery itself reads project data. The separate --build backend uses SDK litheLogging v0 for request outcomes (INFO success, ERROR failures, cancellation excluded); no private logs. Host observes language server and adapter lifecycles. Desktop log routing, cancellation cleanup, translated UI and install review still need verification.
