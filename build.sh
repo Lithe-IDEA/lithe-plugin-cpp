@@ -20,8 +20,14 @@ go work init ./backend "$core/shared/plugins/sdk/go"
 (cd backend && go test -race -count=1 -timeout 120s ./...)
 (cd backend && go vet ./...)
 id=io.github.lithe-idea.cpp-support
-for os in darwin linux windows; do
- for cpu in arm64 x64; do
+oses=(darwin linux windows)
+cpus=(arm64 x64)
+if [[ -n "${GOOS:-}" ]]; then oses=("${GOOS}"); fi
+if [[ -n "${GOARCH:-}" ]]; then
+ case "$GOARCH" in amd64) cpus=(x64) ;; arm64) cpus=(arm64) ;; *) echo "Unsupported GOARCH: $GOARCH" >&2; exit 1 ;; esac
+fi
+for os in "${oses[@]}"; do
+ for cpu in "${cpus[@]}"; do
   tag="$os-$cpu"; suffix=''; arch=$cpu
   if [[ $cpu == x64 ]]; then arch=amd64; fi
   if [[ $os == windows ]]; then suffix=.exe; fi
