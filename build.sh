@@ -4,9 +4,10 @@ cd "$(dirname "$0")"
 core=${LITHE_CORE:-../Lithe-core-rust}
 pin=7b9c5fdd20532ef0d4f6398679537efc89e58058
 go_version=1.27.4
-version=$(sed -n 's/^\s*go \([0-9.]*\)$/\1/p' backend/go.mod)
+version=$(sed -n 's/^go \([0-9.]*\)$/\1/p' backend/go.mod)
 plugin_version=$(sed -n 's/^  "version": "\([^"]*\)".*/\1/p' plugin.json)
-[[ $version == "$go_version" && $plugin_version == 0.0.1 ]] || { echo "Go and plugin version pins must agree" >&2; exit 1; }
+[[ $version == "$go_version" ]] || { echo "Expected Go $go_version in backend/go.mod" >&2; exit 1; }
+[[ $plugin_version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "Expected MAJOR.MINOR.PATCH in plugin.json" >&2; exit 1; }
 [[ $(git -C "$core" rev-parse HEAD) == "$pin" ]] || { echo "Expected Core $pin" >&2; exit 1; }
 [[ -z $(git -C "$core" status --porcelain -- shared/plugins/sdk/go) ]] || { echo "Core Go SDK has local changes" >&2; exit 1; }
 command -v go >/dev/null
@@ -17,8 +18,11 @@ scratch=$(mktemp -d "$PWD/dist/build.XXXXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 export GOWORK="$scratch/go.work"
 go work init ./backend "$core/shared/plugins/sdk/go"
-(cd backend && go test -race -count=1 -timeout 120s ./...)
-(cd backend && go vet ./...)
+# Keep native checks for local builds; CI runs them independently of packaging.
+if [[ -z ${GOOS:-} && -z ${GOARCH:-} ]]; then
+  (cd backend && go test -race -count=1 -timeout 120s ./...)
+  (cd backend && go vet ./...)
+fi
 id=io.github.lithe-idea.cpp-support
 oses=(darwin linux windows)
 cpus=(arm64 x64)
