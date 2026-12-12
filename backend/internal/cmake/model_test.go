@@ -1,4 +1,4 @@
-package main
+package cmake
 
 import (
 	"context"
@@ -20,21 +20,22 @@ func TestProject(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	if _, e := projectModel(root, "../outside"); e == nil {
+	if _, e := Model(root, "../outside"); e == nil {
 		t.Fatal("accepted parent")
 	}
 	write("CMakeLists.txt", "cmake_minimum_required(VERSION 3.20)\nproject(demo NONE)\nadd_custom_target(sample)\n")
 	write("build/.cmake/api/v1/reply/index-1.json", `{"objects":[{"kind":"codemodel","version":{"major":2},"jsonFile":"model.json"}]}`)
 	write("build/.cmake/api/v1/reply/model.json", `{"configurations":[{"projects":[{"name":"demo"}],"targets":[{"name":"test"},{"name":"build"}]}]}`)
-	m, err := projectModel(root, "app")
+	m, err := Model(root, "app")
 	if err != nil || len(m.Projects) != 1 || m.Projects[0].Name != "demo" || len(m.Tasks) != 2 || m.Tasks[0].Name != "build" || m.Tasks[1].Name != "test" {
 		t.Fatal(m, err)
 	}
 	write("build/.cmake/api/v1/reply/model.json", "{")
-	if _, e := projectModel(root, "app"); e == nil {
+	if _, e := Model(root, "app"); e == nil {
 		t.Fatal("accepted malformed input")
 	}
 }
+
 func TestToolIntegration(t *testing.T) {
 	if os.Getenv("TEST_TOOL") == "" {
 		t.Skip("set TEST_TOOL=1 for real tool")
@@ -61,7 +62,7 @@ func TestToolIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	run("-S", ".", "-B", "build", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON")
-	m, err := projectModel(dir, ".")
+	m, err := Model(dir, ".")
 	if err != nil || len(m.Tasks) != 1 || m.Tasks[0].Name != "sample" {
 		t.Fatal(m, err)
 	}

@@ -1,33 +1,53 @@
-# C/C++ Support — 0.0.1 preview
+# C/C++ Support for Lithe
 
-预发布包，未签名。请安装系统 clangd，确保 Lithe 能发现它；项目可提供 compile_commands.json。没有内置编译器或 clangd。头文件 .h 暂按 C++ 注册。 不会在运行时下载资源。
+简体中文 · [English](README.en.md) · [插件版本](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [功能矩阵](docs/feature-matrix.md) · [0.0.1 发行说明](docs/releases/v0.0.1.md)
 
-## Build
+在 Lithe Desktop 中编辑 C/C++，发现 CMake 工程目标、运行配置、CTest 测试和 LLDB 调试目标。CMake、CTest、LLDB DAP、编译器及调试符号由用户在宿主环境配置。
 
-Go 1.27.4, bash, zip, unzip. Set LITHE_CORE to a clean local checkout at 7b9c5fdd20532ef0d4f6398679537efc89e58058 (contract v1, official Go SDK). Run bash build.sh. The script verifies the SDK source revision, creates a disposable Go workspace, tests and vets, and cross-builds six ZIPs under dist/. No persistent server cache is shared across worktrees. For direct tests run go work init . "$LITHE_CORE/shared/plugins/sdk/go" once in a fresh clone; then set LSP_BIN to the absolute path of clangd and run go test -count=1 -timeout 25s ./... .
+## 安装与版本
 
-## Feature matrix · 2026-12-12
+本仓库发布未签名的 0.0.1 预览版。按系统及架构选择 ZIP，在支持插件契约 v0 和清单所需能力的新版 Lithe Desktop 中选择“从磁盘安装”，并检查安装审查列出的程序与权限。已安装本地 0.1.0 开发包的用户请先卸载。
 
-| Capability / evidence | macOS arm64 | macOS x64, Windows & Linux x64/arm64 |
-|---|---|---|
-| ZIP, manifest, l10n, entries (build.sh, plugin.json) | checked | checked, not executed |
-| Activation and setting plans (main_test.go) | passed | not run |
-| Direct Apple clangd 21 C++ completion (integration_test.go) | passed | not run |
-| CMake File API and target build (provider_test.go, TEST_TOOL=1) | passed | not run |
-| Desktop install, grammar rendering, translation, multi-language session sharing, logs, uninstallation and read-only audit | pending | pending |
-| Automatic and saved manual launch, blocked untrusted run (tests/core_flow.py) | passed via Core | not run |
-| C and C++ templates, Configure, Build and CTest (features_test.go, tests/core_flow.py) | passed | not run |
-| Executable filtering and target dependencies (features_test.go) | passed | not run |
-| LLDB DAP stop at entry, resume and exit (tests/native_debug.py) | passed | not run |
+运行构建任务、测试和目标程序会执行工程代码。只对可信工程授权。
 
-## Project workflows
+插件标识：`io.github.lithe-idea.cpp-support`。最低桌面 API：0。
 
-Run CMake Configure explicitly, then refresh the model. Configure creates a client-lithe codemodel v2 query under build/. Only executable targets get automatic runs. Run and debug build the selected target first. A manual launch picks an existing binary. Dependencies show direct CMake target edges. CTest needs a configured project and built tests. Only the first configuration is selected in multi-config builds. Set LLDB_DAP to the absolute lldb-dap path for the optional debug test.
+## C 和 C++ 工程
 
-## Host integration
+CMake File API 提供工程、构建目标及可执行目标。Configure 任务运行 `cmake -S . -B build` 并刷新模型。运行及调试前构建所选可执行目标；运行使用 CMake 的环境启动该程序，调试计划提供程序和参数给宿主 DAP。CTest 从已配置的 `build/` 发现并运行测试。工程根目录及构建目录使用受限文件访问；文件 API 数据限于 8 MiB。
 
-On macOS, run python3 -B tests/core_flow.py /absolute/path/to/backend /absolute/path/to/liblithe_core.dylib from the repo or extracted package (use the script's absolute path there). Tested against desktop Core 0dfed6aecc45c9da6ae054c334afe5d33dee3496. The test copies starters to temporary workspaces and emulates desktop target selection; it exercises real SDK stdio and Core planning/decoding, not GUI installation or clicks. Use TEST_TOOL=1 and LSP_BIN together with go test -race -count=1 -timeout 155s ./... for local tools.
+新建工程提供离线 C 和 C++ CMake 命令行模板。
 
-## Permissions and logging
+## 后端目录
 
-project.generate provides offline starters, process.build runs user-requested project tools in trusted workspaces, debug.launch starts the configured adapter. Project tools may execute project code and use the network. Model discovery itself reads project data. The separate --build backend uses SDK litheLogging v0 for request outcomes (INFO success, ERROR failures, cancellation excluded); no private logs. Host observes language server and adapter lifecycles. Desktop log routing, cancellation cleanup, translated UI and install review still need verification.
+`backend/cmd/backend` 负责协议模式与 provider 注册；`backend/internal/cmake` 解析 File API 并生成任务和目标；`backend/internal/process` 管理子进程；`backend/internal/workspace` 限制工作区内文件读取。Go 模块独立位于 `backend/`，模板、语法和翻译分别位于 `templates/`、`grammars/` 和 `l10n/`。
+
+## 构建、测试和复现
+
+要求 Go 1.27.4、Git、Bash、zip 和 unzip。可选：CMake、CTest、C/C++ 编译器、clangd、lldb-dap。
+
+从仓库根目录运行。先将 Core checkout 到相邻目录：
+
+```bash
+git clone https://github.com/Lithe-IDEA/Lithe-core-rust.git ../Lithe-core-rust
+git -C ../Lithe-core-rust checkout --detach 7b9c5fdd20532ef0d4f6398679537efc89e58058
+export LITHE_CORE="$(cd ../Lithe-core-rust && pwd)"
+go test -race -count=1 -timeout 120s ./backend/...
+go vet ./backend/...
+bash build.sh
+```
+
+在 `go.work` 中将 SDK 替换为 Core checkout 的 `shared/plugins/sdk/go`。`build.sh` 会在临时目录自动创建工作区，所以无需预先运行 `go work init`。也可以这样显式创建工作区后执行 Go 命令：
+
+```bash
+go work init ./backend "$LITHE_CORE/shared/plugins/sdk/go"
+```
+
+Host Core 集成测试需要已编译的后端和 Core 动态库（以下库后缀以 macOS 为例）：
+
+```bash
+(cd backend && go build -o ../dist/backend ./cmd/backend)
+python3 -B backend/tests/core_flow.py "$PWD/dist/backend" /absolute/path/to/liblithe_core.dylib
+```
+
+本地集成测试：设置 `LSP_BIN` 为 clangd 可执行文件路径并运行 `go test ./backend/internal/language -run TestCompletion`。对可用的 CMake/CTest 工程设置 `TEST_TOOL=1` 并运行 `go test ./backend/internal/cmake -run 'Test(Project|ToolIntegration)'`。设置 `LLDB_DAP` 为 lldb-dap 可执行文件路径，Host Core 测试会额外运行 DAP 启动流程。

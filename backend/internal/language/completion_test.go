@@ -1,4 +1,4 @@
-package main
+package language
 
 import (
 	"bufio"
@@ -23,7 +23,7 @@ func TestCompletion(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	plan, err := resolve([]byte(`{"serverID":"cpp"}`), nil)
+	plan, err := Resolve([]byte(`{"serverID":"cpp"}`), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

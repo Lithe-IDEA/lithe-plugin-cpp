@@ -1,35 +1,14 @@
-package main
+package process
 
 import (
 	"context"
 	"errors"
-	"github.com/Lithe-IDEA/Lithe-core-rust/shared/plugins/sdk/go/lithe"
-	"io/fs"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 	"time"
-)
 
-// Instance roots are workspace relative. Resolve through os.Root before handing
-// the directory to a user-initiated tool (never invoke a shell).
-func instanceDir(workspace, instance string) (string, error) {
-	if !filepath.IsAbs(workspace) || !fs.ValidPath(instance) || strings.Contains(instance, "\\") {
-		return "", fs.ErrInvalid
-	}
-	ws, err := os.OpenRoot(workspace)
-	if err != nil {
-		return "", err
-	}
-	defer ws.Close()
-	dir, err := ws.OpenRoot(filepath.FromSlash(instance))
-	if err != nil {
-		return "", err
-	}
-	defer dir.Close()
-	return dir.Name(), nil
-}
+	"github.com/Lithe-IDEA/Lithe-core-rust/shared/plugins/sdk/go/lithe"
+)
 
 type capture struct {
 	strings.Builder
@@ -46,7 +25,8 @@ func (o *capture) Write(p []byte) (int, error) {
 	o.Builder.Write(p)
 	return n, nil
 }
-func tool(ctx context.Context, dir string, env map[string]string, command string, args ...string) (lithe.BuildResult, error) {
+
+func Run(ctx context.Context, dir string, env map[string]string, command string, args ...string) (lithe.BuildResult, error) {
 	var out capture
 	out.limit = 1 << 20
 	cmd := exec.CommandContext(ctx, command, args...)
