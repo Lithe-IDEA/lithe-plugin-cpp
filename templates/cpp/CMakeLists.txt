@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(app LANGUAGES CXX)
+add_executable(app main.cpp)
+enable_testing()
+add_test(NAME smoke COMMAND app)

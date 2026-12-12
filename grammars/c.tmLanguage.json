@@ -1,0 +1,53 @@
+{
+  "name": "C",
+  "scopeName": "source.c",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash",
+      "match": "//.*$"
+    },
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "keyword.control.directive",
+      "match": "^\\s*#\\s*\\w+"
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(?:if|else|do|while|for|switch|case|default|break|continue|return|try|catch|throw|auto|bool|char|class|const|constexpr|consteval|double|enum|extern|float|inline|int|long|namespace|noexcept|nullptr|operator|private|protected|public|short|signed|sizeof|static|struct|template|this|typedef|typename|union|unsigned|using|virtual|void|volatile)\\b"
+    },
+    {
+      "name": "constant.language",
+      "match": "\\b(?:true|false|null|undefined)\\b"
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][a-fA-F0-9]+|[0-9]+(?:\\.[0-9]+)?)\\b"
+    }
+  ]
+}
