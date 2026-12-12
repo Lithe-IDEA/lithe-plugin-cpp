@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 0,
+  "id": "io.github.lithe-idea.cpp-support",
+  "displayName": "C/C++",
+  "version": "0.1.0",
+  "pluginAPIVersion": 0,
+  "requires": {
+    "languages": 0,
+    "languageServers": 0,
+    "backend": 0,
+    "settings": 0,
+    "toolDefinitions": 0,
+    "buildSystems": 0,
+    "buildProviders": 0
+  },
+  "vendor": {
+    "id": "io.github.lithe-idea",
+    "displayName": "Lithe",
+    "signatureRequirement": "publisherPackage"
+  },
+  "permissions": [
+    "languageServer.launch",
+    "backend.launch",
+    "process.build"
+  ],
+  "activationEvents": [
+    "onLanguage:c",
+    "onLanguage:cpp",
+    "onBuildSystem:cmake"
+  ],
+  "languages": [
+    {
+      "id": "c",
+      "displayName": "C",
+      "fileExtensions": [
+        "c"
+      ],
+      "projectFileNames": [
+        "CMakeLists.txt",
+        "compile_commands.json"
+      ],
+      "grammar": {
+        "kind": "textmate",
+        "path": "grammars/c.tmLanguage.json"
+      },
+      "configuration": {
+        "lineComment": "//",
+        "blockComment": [
+          "/*",
+          "*/"
+        ],
+        "brackets": [
+          [
+            "{",
+            "}"
+          ],
+          [
+            "[",
+            "]"
+          ],
+          [
+            "(",
+            ")"
+          ]
+        ],
+        "autoClosingPairs": [
+          [
+            "{",
+            "}"
+          ],
+          [
+            "[",
+            "]"
+          ],
+          [
+            "(",
+            ")"
+          ],
+          [
+            "\"",
+            "\""
+          ],
+          [
+            "'",
+            "'"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cpp",
+      "displayName": "C++",
+      "fileExtensions": [
+        "cpp",
+        "cc",
+        "cxx",
+        "h",
+        "hpp",
+        "hh",
+        "hxx",
+        "inl",
+        "ixx",
+        "cppm"
+      ],
+      "projectFileNames": [
+        "CMakeLists.txt",
+        "compile_commands.json"
+      ],
+      "grammar": {
+        "kind": "textmate",
+        "path": "grammars/cpp.tmLanguage.json"
+      },
+      "configuration": {
+        "lineComment": "//",
+        "blockComment": [
+          "/*",
+          "*/"
+        ],
+        "brackets": [
+          [
+            "{",
+            "}"
+          ],
+          [
+            "[",
+            "]"
+          ],
+          [
+            "(",
+            ")"
+          ]
+        ],
+        "autoClosingPairs": [
+          [
+            "{",
+            "}"
+          ],
+          [
+            "[",
+            "]"
+          ],
+          [
+            "(",
+            ")"
+          ],
+          [
+            "\"",
+            "\""
+          ],
+          [
+            "'",
+            "'"
+          ]
+        ]
+      }
+    }
+  ],
+  "languageServers": [
+    {
+      "languageID": "c",
+      "languageIdentifier": "c",
+      "launch": {
+        "kind": "backend",
+        "function": "launch.resolve"
+      }
+    },
+    {
+      "languageID": "cpp",
+      "languageIdentifier": "cpp",
+      "launch": {
+        "kind": "backend",
+        "function": "launch.resolve"
+      }
+    }
+  ],
+  "backend": {
+    "launch": {
+      "kind": "packaged",
+      "path": "bin/backend"
+    },
+    "arguments": []
+  },
+  "toolDefinitions": [
+    {
+      "id": "clangd",
+      "displayName": "clangd",
+      "executableLayouts": [
+        {
+          "path": "bin/clangd"
+        }
+      ],
+      "executables": [
+        {
+          "id": "shell",
+          "kind": "command",
+          "command": "clangd"
+        }
+      ],
+      "version": {
+        "arguments": [
+          "--version"
+        ],
+        "pattern": "(\\d+(?:\\.\\d+)*)"
+      },
+      "commands": [
+        "clangd"
+      ],
+      "launch": [
+        "${executable}",
+        "${arguments}"
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "id": "backgroundIndex",
+      "type": "boolean",
+      "scope": "project",
+      "title": "Background index (restart server)",
+      "default": true,
+      "page": {
+        "languageID": "cpp"
+      }
+    }
+  ],
+  "buildSystems": [
+    {
+      "id": "cmake",
+      "displayName": "CMake",
+      "detection": {
+        "markers": [
+          "CMakeLists.txt"
+        ],
+        "nesting": "outermost",
+        "ignoredPaths": [
+          "build/"
+        ]
+      },
+      "invocation": {
+        "executables": [
+          {
+            "kind": "command",
+            "command": "cmake"
+          }
+        ]
+      },
+      "provider": {
+        "launch": {
+          "kind": "packaged",
+          "path": "bin/backend"
+        },
+        "arguments": [
+          "--build"
+        ],
+        "executesProjectCode": false,
+        "mayUseNetwork": false
+      },
+      "model": {
+        "source": "provider"
+      },
+      "tasks": [
+        {
+          "id": "configure",
+          "displayName": "CMake Configure",
+          "group": "other",
+          "scopes": [
+            "workspace"
+          ],
+          "arguments": [
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+          ]
+        },
+        {
+          "id": "build",
+          "displayName": "CMake Build",
+          "group": "build",
+          "scopes": [
+            "workspace"
+          ],
+          "arguments": [
+            "--build",
+            "build"
+          ]
+        },
+        {
+          "id": "target",
+          "displayName": "CMake Target",
+          "group": "build",
+          "fromModel": true,
+          "arguments": [
+            "--build",
+            "build",
+            "--target",
+            "${task.name}"
+          ]
+        }
+      ],
+      "sync": {
+        "watch": [
+          "CMakeLists.txt"
+        ]
+      }
+    }
+  ]
+}
