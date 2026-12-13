@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"github.com/Lithe-IDEA/Lithe-core-rust/shared/plugins/sdk/go/lithe"
+	"github.com/Lithe-IDEA/lithe-plugin-cpp/internal/msg"
 	"github.com/Lithe-IDEA/lithe-plugin-cpp/internal/process"
 )
 
@@ -15,7 +16,7 @@ func discover(ctx context.Context, dir string, env map[string]string) (out lithe
 	}
 	var doc struct{ Tests []struct{ Name string } }
 	if result.ExitCode != 0 || json.Unmarshal([]byte(result.Output), &doc) != nil {
-		return out, lithe.NewPluginError("ctest.discoveryFailed", "Configure CMake before discovering tests.")
+		return out, msg.Error("ctest.discoveryFailed", "Configure CMake before discovering tests.", "请先配置 CMake 再查找测试。")
 	}
 	for _, t := range doc.Tests {
 		out.Tests = append(out.Tests, lithe.BuildTest{Suite: "CTest", Case: t.Name})

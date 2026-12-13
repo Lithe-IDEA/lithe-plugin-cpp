@@ -2,11 +2,15 @@ package cmake
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/Lithe-IDEA/Lithe-core-rust/shared/plugins/sdk/go/lithe"
 )
 
 func TestProject(t *testing.T) {
@@ -30,9 +34,20 @@ func TestProject(t *testing.T) {
 	if err != nil || len(m.Projects) != 1 || m.Projects[0].Name != "demo" || len(m.Tasks) != 2 || m.Tasks[0].Name != "build" || m.Tasks[1].Name != "test" {
 		t.Fatal(m, err)
 	}
+	write("build/.cmake/api/v1/reply/model.json", `{"configurations":[{"name":"Release","targets":[{"name":"app","jsonFile":"release.json"}]},{"name":"Debug","targets":[{"name":"app","jsonFile":"debug.json"}]}]}`)
+	write("build/.cmake/api/v1/reply/release.json", `{"name":"app","type":"EXECUTABLE","artifacts":[{"path":"Release/app"}]}`)
+	write("build/.cmake/api/v1/reply/debug.json", `{"name":"app","type":"EXECUTABLE","artifacts":[{"path":"Debug/app"}]}`)
+	m, err = Model(root, "app")
+	if err != nil || len(m.Targets) != 1 || m.Targets[0].Properties["configuration"] != "Debug" || m.Targets[0].Properties["artifact"] != "Debug/app" {
+		t.Fatal(m, err)
+	}
 	write("build/.cmake/api/v1/reply/model.json", "{")
-	if _, e := Model(root, "app"); e == nil {
-		t.Fatal("accepted malformed input")
+	var coded *lithe.PluginError
+	if _, e := Model(root, "app"); !errors.As(e, &coded) || coded.Code() != "model.unreadable" || strings.Contains(coded.Message(), root) {
+		t.Fatal("malformed input", e)
+	}
+	if _, e := Model(root, "missing"); !errors.As(e, &coded) || coded.Code() != "project.invalidRoot" {
+		t.Fatal("missing root", e)
 	}
 }
 

@@ -43,9 +43,12 @@ func TestStarters(t *testing.T) {
 			if e = f.Close(); e != nil {
 				t.Fatal(e)
 			}
-			res, e := configure(ctx, dir, nil)
+			res, e := configure(ctx, nil, dir, nil)
 			if e != nil || res.ExitCode != 0 {
 				t.Fatal(res, e)
+			}
+			if cache, e := os.ReadFile(filepath.Join(dir, "build", "CMakeCache.txt")); e != nil || !strings.Contains(string(cache), "CMAKE_BUILD_TYPE:STRING=Debug") {
+				t.Fatal("first configure must default to Debug", e)
 			}
 			var deps lithe.BuildDependencies
 			m, e := readModel(ws, "new app", &deps)
@@ -64,7 +67,7 @@ func TestStarters(t *testing.T) {
 			r := lithe.BuildRunRequest{}
 			r.Root = "new app"
 			r.Target = &lithe.BuildSelection{Name: "app"}
-			plan, e := prepare(ctx, ws, r)
+			plan, e := prepare(ctx, nil, ws, r)
 			if e != nil {
 				t.Fatal(e)
 			}
