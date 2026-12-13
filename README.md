@@ -2,7 +2,22 @@
 
 简体中文 · [English](README.en.md) · [插件版本](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [功能矩阵](docs/feature-matrix.md) · [0.0.1 发行说明](docs/releases/v0.0.1.md)
 
-在 Lithe Desktop 中编辑 C/C++，发现 CMake 工程目标、运行配置、CTest 测试和 LLDB 调试目标。CMake、CTest、编译器及调试符号由用户在宿主环境配置。
+在 Lithe Desktop 中编辑 C/C++，发现 CMake 工程目标、运行配置、CTest 测试和 LLDB 调试目标。源码调试需要保留调试符号。
+
+## 构建工具（等待 Core 和桌面端支持）
+
+本分支要求 Core 在 `commandInstallers` 1 中支持 `buildProvider: true`，且桌面端将受管命令目录追加到构建提供者 PATH。SDK 固定版本不变，严格校验的旧版会拒绝此清单。在兼容宿主的插件管理中确认安装缺失工具，已有 PATH 命令优先。
+
+| 工具 | x64 与 arm64 | 来源和命令目录 |
+|---|---|---|
+| CMake 和 CTest 4.2.3 | macOS、Windows、Linux（glibc 2.17+） | [scikit-build](https://pypi.org/project/cmake/4.2.3/) · `cmake/data/bin` |
+| Ninja 1.13.2 | macOS、Windows、Linux | [Ninja](https://github.com/ninja-build/ninja/releases/tag/v1.13.2) · 压缩包根目录 |
+| Zig 0.15.2 | macOS 12+、Linux | [ziglang](https://pypi.org/project/ziglang/0.15.2/) · `ziglang` |
+| LLVM-MinGW UCRT 20261202 | Windows | [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261202) · 版本目录下的 `bin` |
+
+CMake 和 Zig 的 wheel 是包含原生工具的 ZIP，安装时无需运行 Python 或 pip。Kitware 的 macOS 应用包与其他平台目录不同，宿主也不支持 Zig 的 Unix tar.xz 包。SHA-256 取自 GitHub Releases 和 PyPI。宿主管理插件包外的下载目录，不能跨工作树复制已安装目录。运行 `python3 backend/tests/build_installers.py --fetch` 在临时目录下载并核验，或用 `--directory DIR` 检查保留原名的本地归档。
+
+首次配置尊重显式生成器、工具链文件和任务 PATH。设置 CC 或 CXX 后不自动指定编译器。Unix 缺少 Make 时选用 Ninja，缺少对应原生编译器时尝试 `zig cc` 或 `zig c++`。macOS 系统命令若只是占位程序，请安装命令行工具和 Apple SDK。Windows 在 MSVC 开发环境外同时安装 Ninja 和 LLVM-MinGW 可自动选择本机目标。已有构建缓存保留原配置，切换工具请使用干净的构建目录。项目仍可能需要平台 SDK、库或部署运行时 DLL。
 
 ## 语言服务与调试器
 
@@ -61,4 +76,4 @@ Host Core 集成测试需要已编译的后端和 Core 动态库（以下库后�
 python3 -B backend/tests/core_flow.py "$PWD/dist/backend" /absolute/path/to/liblithe_core.dylib
 ```
 
-本地集成测试：设置 `LSP_BIN` 为 clangd 可执行文件路径并运行 `go test ./backend/internal/language -run TestCompletion`。对可用的 CMake/CTest 工程设置 `TEST_TOOL=1` 并运行 `go test ./backend/internal/cmake -run 'Test(Project|ToolIntegration)'`。该测试读取清单中 clangd 的启动参数，并按设置默认值展开。设置 `CODELLDB` 为 codelldb 可执行文件路径（解压后的 `extension/adapter/codelldb`），Host Core 测试会额外运行 DAP 启动流程。
+本地集成测试：设置 `LSP_BIN` 为 clangd 可执行文件路径并运行 `go test ./backend/internal/language -run TestCompletion`。对可用的 CMake/CTest 工程设置 `TEST_TOOL=1` 并运行 `go test ./backend/internal/cmake -run 'Test(Starters|ToolIntegration)'`。该测试读取清单中 clangd 的启动参数，并按设置默认值展开。设置 `CODELLDB` 为 codelldb 可执行文件路径（解压后的 `extension/adapter/codelldb`），Host Core 测试会额外运行 DAP 启动流程。

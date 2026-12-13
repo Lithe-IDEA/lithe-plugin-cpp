@@ -2,7 +2,22 @@
 
 [简体中文](README.md) · English · [Releases](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [Feature matrix](docs/feature-matrix.md) · [v0.0.1 notes](docs/releases/v0.0.1.md)
 
-Edit C/C++ in Lithe Desktop and discover CMake targets, run configurations, CTest tests and LLDB debug targets. Configure CMake, CTest, compilers and debug symbols in the host environment.
+Edit C/C++ in Lithe Desktop and discover CMake targets, run configurations, CTest tests and LLDB debug targets. Keep debug symbols in your build for source debugging.
+
+## Build tools (pending Core and desktop support)
+
+This branch requires a Core that accepts `buildProvider: true` on `commandInstallers` 1 and a desktop that appends managed command directories to the provider PATH. The SDK pin stays unchanged. Older strict validators reject this manifest. On a compatible host, confirm missing tools in plugin management. Existing PATH commands take precedence.
+
+| Tools | x64 and arm64 | Source and command directory |
+|---|---|---|
+| CMake and CTest 4.2.3 | macOS, Windows, Linux (glibc 2.17+) | [scikit-build](https://pypi.org/project/cmake/4.2.3/) · `cmake/data/bin` |
+| Ninja 1.13.2 | macOS, Windows, Linux | [Ninja](https://github.com/ninja-build/ninja/releases/tag/v1.13.2) · archive root |
+| Zig 0.15.2 | macOS 12+, Linux | [ziglang](https://pypi.org/project/ziglang/0.15.2/) · `ziglang` |
+| LLVM-MinGW UCRT 20261202 | Windows | [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261202) · `bin` below the versioned root |
+
+CMake and Zig wheels are ZIPs containing native tools. No pip or Python runs during installation. Kitware's macOS app layout differs from its other archives, and Zig's Unix tar.xz format is unsupported. GitHub Releases and PyPI provide the SHA-256 pins. The host owns downloads outside the plugin. Never copy installed tool directories across worktrees. Run `python3 backend/tests/build_installers.py --fetch` for a temporary download audit or pass `--directory DIR` for existing archives with their original names.
+
+On first Configure, keep any explicit generator, toolchain file or task PATH. CC or CXX disables automatic compiler selection. Unix uses Ninja if Make is missing and tries `zig cc` or `zig c++` for missing native drivers. On macOS, install Command Line Tools and the Apple SDK if the system commands are stubs. On Windows, install both Ninja and LLVM-MinGW for automatic native target selection outside an MSVC shell. A cached build keeps its configuration. To switch tools, configure in a clean build directory. Projects may still require platform SDKs, libraries or deployment of runtime DLLs.
 
 ## Language server and debugger
 
@@ -61,4 +76,4 @@ Host Core integration needs a built backend executable and Core shared library (
 python3 -B backend/tests/core_flow.py "$PWD/dist/backend" /absolute/path/to/liblithe_core.dylib
 ```
 
-For local integration tests, set `LSP_BIN` to clangd and run `go test ./backend/internal/language -run TestCompletion`. Set `TEST_TOOL=1` for a configured CMake/CTest project, then run `go test ./backend/internal/cmake -run 'Test(Project|ToolIntegration)'`. The test reads clangd's arguments from the manifest and expands them with the settings' defaults. Set `CODELLDB` to the codelldb executable (`extension/adapter/codelldb` of the extracted archive) to include the DAP launch flow in the Host Core test.
+For local integration tests, set `LSP_BIN` to clangd and run `go test ./backend/internal/language -run TestCompletion`. Set `TEST_TOOL=1` for a configured CMake/CTest project, then run `go test ./backend/internal/cmake -run 'Test(Starters|ToolIntegration)'`. The test reads clangd's arguments from the manifest and expands them with the settings' defaults. Set `CODELLDB` to the codelldb executable (`extension/adapter/codelldb` of the extracted archive) to include the DAP launch flow in the Host Core test.

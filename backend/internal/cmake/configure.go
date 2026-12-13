@@ -35,6 +35,7 @@ func configure(ctx context.Context, stream func(string), dir string, env map[str
 	// keeps the build type the user chose.
 	if _, err = root.Stat(filepath.Join("build", "CMakeCache.txt")); errors.Is(err, fs.ErrNotExist) {
 		args = append(args, "-DCMAKE_BUILD_TYPE=Debug")
+		args = append(args, providerTools(env)...)
 	}
 	return process.Stream(ctx, stream, dir, env, "cmake", args...)
 }
