@@ -568,6 +568,212 @@
           "commandDirectory": "extension/adapter"
         }
       }
+    },
+    {
+      "id": "cmake",
+      "buildProvider": true,
+      "commands": [
+        "cmake",
+        "ctest"
+      ],
+      "download": {
+        "version": "4.2.3",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "arm64",
+            "url": "https://files.pythonhosted.org/packages/29/92/c8895ffc12c5241111282340c56450707dd8d2f8d1f26c715087e21e3b01/cmake-4.2.3-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+            "sha256": "a7e63d254ef3df90299779f5b41bf84cef02fa864255c567356089ea7c382c65",
+            "archive": "zip"
+          },
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "url": "https://files.pythonhosted.org/packages/a7/c2/7ecd2aec927262ff2898d371f44ccb15884b6172407326e9388df07f9642/cmake-4.2.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+            "sha256": "8e91b381aaea3c47110583dccc52f4562333d1accdbb806939f953c16e74ec0a",
+            "archive": "zip"
+          },
+          {
+            "os": "macos",
+            "arch": "arm64",
+            "url": "https://files.pythonhosted.org/packages/80/5f/965d2caf7b05e15853974eb36cdc3a8029c09bac886f7448d3f6ad4a8c5d/cmake-4.2.3-py3-none-macosx_10_10_universal2.whl",
+            "sha256": "8604578dd087631b1c829315e78e6c81d9549708df2085c89722d5be6174a71f",
+            "archive": "zip"
+          },
+          {
+            "os": "macos",
+            "arch": "x86_64",
+            "url": "https://files.pythonhosted.org/packages/80/5f/965d2caf7b05e15853974eb36cdc3a8029c09bac886f7448d3f6ad4a8c5d/cmake-4.2.3-py3-none-macosx_10_10_universal2.whl",
+            "sha256": "8604578dd087631b1c829315e78e6c81d9549708df2085c89722d5be6174a71f",
+            "archive": "zip"
+          },
+          {
+            "os": "windows",
+            "arch": "arm64",
+            "url": "https://files.pythonhosted.org/packages/9b/4b/6b246acb4be50867dc9237d55a0bc1ec0c8fbd47db2c868f1f2b4b690e76/cmake-4.2.3-py3-none-win_arm64.whl",
+            "sha256": "e9d3761edc558b89321283c258f3bc036d2cda4c22ecfa181a25bb84e96afd4a",
+            "archive": "zip"
+          },
+          {
+            "os": "windows",
+            "arch": "x86_64",
+            "url": "https://files.pythonhosted.org/packages/7f/d9/f1693ab5e403ae010df8c7ec12c77b2671080ec5c158b37f8db78814be96/cmake-4.2.3-py3-none-win_amd64.whl",
+            "sha256": "0c55af0e1b2db232a94a7c34e89f25f3dbf410a4669b11134d07de0bd7aad03e",
+            "archive": "zip"
+          }
+        ]
+      },
+      "mayUseNetwork": true,
+      "timeoutSeconds": 900,
+      "targets": {
+        "managed": {
+          "commandDirectory": "cmake/data/bin"
+        }
+      }
+    },
+    {
+      "id": "ninja",
+      "buildProvider": true,
+      "commands": [
+        "ninja"
+      ],
+      "download": {
+        "version": "1.13.2",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "arm64",
+            "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-linux-aarch64.zip",
+            "sha256": "fd2cacc8050a7f12a16a2e48f9e06fca5c14fc4c2bee2babb67b58be17a607fc",
+            "archive": "zip"
+          },
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-linux.zip",
+            "sha256": "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6",
+            "archive": "zip"
+          },
+          {
+            "os": "macos",
+            "arch": "arm64",
+            "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip",
+            "sha256": "c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b",
+            "archive": "zip"
+          },
+          {
+            "os": "macos",
+            "arch": "x86_64",
+            "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip",
+            "sha256": "c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b",
+            "archive": "zip"
+          },
+          {
+            "os": "windows",
+            "arch": "arm64",
+            "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-winarm64.zip",
+            "sha256": "e52f0bdef9dfb1003229dbd6508a508c4073fd017247002adc66e5e806cb0391",
+            "archive": "zip"
+          },
+          {
+            "os": "windows",
+            "arch": "x86_64",
+            "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
+            "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65",
+            "archive": "zip"
+          }
+        ]
+      },
+      "mayUseNetwork": true,
+      "timeoutSeconds": 900,
+      "targets": {
+        "managed": {}
+      }
+    },
+    {
+      "id": "zig",
+      "buildProvider": true,
+      "commands": [
+        "zig"
+      ],
+      "download": {
+        "version": "0.15.2",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "arm64",
+            "url": "https://files.pythonhosted.org/packages/53/7d/8c277208250ffa72f12a10f52dfc1d45850f08244093065b40c5f4628260/ziglang-0.15.2-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.musllinux_1_1_aarch64.whl",
+            "sha256": "edc0aa60ec964a4cf462d40f68d7de242ddf37fd9a80f2afaee6397059463230",
+            "archive": "zip"
+          },
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "url": "https://files.pythonhosted.org/packages/db/81/f9f5c7fd68d80b8edff2a641a1c95ac4125356387d298374227040b8e1e8/ziglang-0.15.2-py3-none-manylinux_2_12_x86_64.manylinux2010_x86_64.musllinux_1_1_x86_64.whl",
+            "sha256": "806316453d1ede7174ed3fefb8e5348154629089c3bb5fe812dfd0e172fac130",
+            "archive": "zip"
+          },
+          {
+            "os": "macos",
+            "arch": "arm64",
+            "url": "https://files.pythonhosted.org/packages/d7/2e/42c49a5b539a595ff5f2293de0bd339636875e44b4c69f51470bdf1d599d/ziglang-0.15.2-py3-none-macosx_12_0_arm64.whl",
+            "sha256": "acae2a9ce67ed249ad68d42c21bc73b5f9d51a33ba5ea42f609f78683e8d9bb7",
+            "archive": "zip"
+          },
+          {
+            "os": "macos",
+            "arch": "x86_64",
+            "url": "https://files.pythonhosted.org/packages/c4/c7/151df628321266a38da133d481c5e929bd36d9d0424e8c2b7a9c4964c172/ziglang-0.15.2-py3-none-macosx_12_0_x86_64.whl",
+            "sha256": "47af4f85e3e59bd672126cc026d3a01b516cad24b9a9ea075abfe8532f4c6bc1",
+            "archive": "zip"
+          }
+        ]
+      },
+      "mayUseNetwork": true,
+      "timeoutSeconds": 900,
+      "targets": {
+        "managed": {
+          "commandDirectory": "ziglang"
+        }
+      }
+    },
+    {
+      "id": "llvm-mingw",
+      "buildProvider": true,
+      "commands": [
+        "x86_64-w64-mingw32-clang",
+        "x86_64-w64-mingw32-clang++",
+        "aarch64-w64-mingw32-clang",
+        "aarch64-w64-mingw32-clang++"
+      ],
+      "download": {
+        "version": "20261202",
+        "artifacts": [
+          {
+            "os": "windows",
+            "arch": "arm64",
+            "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-aarch64.zip",
+            "sha256": "cd0f47fbc4ce22b9b584fc57e0b9a0107fca4230c462c26302415834fa880d0a",
+            "archive": "zip",
+            "stripPrefix": "llvm-mingw-20261202-ucrt-aarch64"
+          },
+          {
+            "os": "windows",
+            "arch": "x86_64",
+            "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-x86_64.zip",
+            "sha256": "89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158",
+            "archive": "zip",
+            "stripPrefix": "llvm-mingw-20261202-ucrt-x86_64"
+          }
+        ]
+      },
+      "mayUseNetwork": true,
+      "timeoutSeconds": 900,
+      "targets": {
+        "managed": {
+          "commandDirectory": "bin"
+        }
+      }
     }
   ]
 }

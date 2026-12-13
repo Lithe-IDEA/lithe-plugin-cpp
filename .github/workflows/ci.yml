@@ -14,6 +14,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify build tool downloads and command layouts
+        run: python3 backend/tests/build_installers.py --fetch
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
