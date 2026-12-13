@@ -117,7 +117,9 @@ jobs:
                   raise SystemExit(f'{artifact}: expected only {filename}')
               archive = folder / filename
               expected_manifest = copy.deepcopy(manifest)
-              expected_manifest['backend']['launch']['path'] = entry
+              if not any(system.get('provider', {}).get('launch', {}).get('path') == 'bin/backend'
+                         for system in expected_manifest['buildSystems']):
+                  raise SystemExit('Expected a packaged build provider')
               for system in expected_manifest['buildSystems']:
                   launch = system.get('provider', {}).get('launch', {})
                   if launch.get('kind') == 'packaged' and launch.get('path') == 'bin/backend':
