@@ -1,4 +1,4 @@
-"""Exercise a local lldb-dap with a Host Core prepared program."""
+"""Exercise a local codelldb with a Host Core prepared program."""
 import json
 import os
 from pathlib import Path
@@ -37,7 +37,7 @@ def debug_launch(adapter, ws, prepared):
             send('initialize', adapterID='lldb', linesStartAt1=True, columnsStartAt1=True, pathFormat='path')
             wait('initialize')
             send('launch', program=str(ws / prepared['program']), cwd=str(ws / prepared['workingDirectory']),
-                 args=prepared['arguments'], stopOnEntry=True)
+                 args=prepared['arguments'], stopOnEntry=True, terminal='console')
             wait('initialized')
             send('configurationDone')
             wait('stopped')
@@ -45,7 +45,7 @@ def debug_launch(adapter, ws, prepared):
             wait('exited')
             send('disconnect', terminateDebuggee=True)
             wait('disconnect')
-            print('LLDB: entry stop, continue and exit OK', flush=True)
+            print('CodeLLDB: entry stop, continue and exit OK', flush=True)
         finally:
             if p.poll() is None:
                 os.killpg(p.pid, signal.SIGKILL)

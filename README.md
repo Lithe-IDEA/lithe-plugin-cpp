@@ -2,7 +2,18 @@
 
 简体中文 · [English](README.en.md) · [插件版本](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [功能矩阵](docs/feature-matrix.md) · [0.0.1 发行说明](docs/releases/v0.0.1.md)
 
-在 Lithe Desktop 中编辑 C/C++，发现 CMake 工程目标、运行配置、CTest 测试和 LLDB 调试目标。CMake、CTest、LLDB DAP、编译器及调试符号由用户在宿主环境配置。
+在 Lithe Desktop 中编辑 C/C++，发现 CMake 工程目标、运行配置、CTest 测试和 LLDB 调试目标。CMake、CTest、编译器及调试符号由用户在宿主环境配置。
+
+## 语言服务与调试器
+
+编辑使用 clangd，调试使用 [CodeLLDB](https://github.com/vadimcn/codelldb)。两者都先在 PATH 中查找；缺少时，插件管理里会提示安装，确认后由宿主下载清单中固定版本的官方压缩包，校验 SHA-256 后解压到宿主为本插件管理的目录，不写入插件包或应用包，卸载插件时一并删除。
+
+| 命令 | 版本 | 提供安装的平台 |
+|---|---|---|
+| `clangd` | 23.1.0（[clangd/clangd](https://github.com/clangd/clangd/releases/tag/23.1.0)） | macOS arm64/x64（通用二进制）、Linux x64、Windows x64/arm64（arm64 运行 x64 版） |
+| `codelldb` | 1.12.3（[vadimcn/codelldb](https://github.com/vadimcn/codelldb/releases/tag/v1.12.3)） | macOS arm64/x64、Linux x64/arm64、Windows x64 |
+
+上游没有 Linux arm64 的 clangd 和 Windows arm64 的 CodeLLDB，这两个平台请自行安装并放到 PATH，或在设置中指定 CodeLLDB 可执行文件。
 
 ## 安装与版本
 
@@ -20,11 +31,11 @@ CMake File API 提供工程、构建目标及可执行目标。Configure 任务�
 
 ## 后端目录
 
-`backend/cmd/backend` 负责协议模式与 provider 注册；`backend/internal/cmake` 解析 File API 并生成任务和目标；`backend/internal/process` 管理子进程；`backend/internal/workspace` 限制工作区内文件读取。Go 模块独立位于 `backend/`，模板、语法和翻译分别位于 `templates/`、`grammars/` 和 `l10n/`。
+`backend/cmd/backend` 注册 CMake 构建 provider（clangd 和 codelldb 由宿主按清单直接启动）；`backend/internal/cmake` 解析 File API 并生成任务和目标；`backend/internal/process` 管理子进程；`backend/internal/workspace` 限制工作区内文件读取。Go 模块独立位于 `backend/`，模板、语法和翻译分别位于 `templates/`、`grammars/` 和 `l10n/`。
 
 ## 构建、测试和复现
 
-要求 Go 1.27.4、Git、Bash、zip 和 unzip。可选：CMake、CTest、C/C++ 编译器、clangd、lldb-dap。
+要求 Go 1.27.4、Git、Bash、zip 和 unzip。可选：CMake、CTest、C/C++ 编译器、clangd、codelldb。
 
 从仓库根目录运行。先将 Core checkout 到相邻目录：
 
@@ -50,4 +61,4 @@ Host Core 集成测试需要已编译的后端和 Core 动态库（以下库后�
 python3 -B backend/tests/core_flow.py "$PWD/dist/backend" /absolute/path/to/liblithe_core.dylib
 ```
 
-本地集成测试：设置 `LSP_BIN` 为 clangd 可执行文件路径并运行 `go test ./backend/internal/language -run TestCompletion`。对可用的 CMake/CTest 工程设置 `TEST_TOOL=1` 并运行 `go test ./backend/internal/cmake -run 'Test(Project|ToolIntegration)'`。设置 `LLDB_DAP` 为 lldb-dap 可执行文件路径，Host Core 测试会额外运行 DAP 启动流程。
+本地集成测试：设置 `LSP_BIN` 为 clangd 可执行文件路径并运行 `go test ./backend/internal/language -run TestCompletion`。对可用的 CMake/CTest 工程设置 `TEST_TOOL=1` 并运行 `go test ./backend/internal/cmake -run 'Test(Project|ToolIntegration)'`。该测试读取清单中 clangd 的启动参数，并按设置默认值展开。设置 `CODELLDB` 为 codelldb 可执行文件路径（解压后的 `extension/adapter/codelldb`），Host Core 测试会额外运行 DAP 启动流程。

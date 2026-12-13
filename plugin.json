@@ -2,19 +2,18 @@
   "schemaVersion": 0,
   "id": "io.github.lithe-idea.cpp-support",
   "displayName": "C/C++",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "pluginAPIVersion": 0,
   "requires": {
     "languages": 0,
     "languageServers": 0,
-    "backend": 0,
     "settings": 0,
-    "toolDefinitions": 0,
     "buildSystems": 0,
     "buildProviders": 0,
     "runConfigurationTypes": 0,
     "projectGenerators": 0,
-    "debugAdapters": 0
+    "debugAdapters": 0,
+    "commandInstallers": 1
   },
   "vendor": {
     "id": "io.github.lithe-idea",
@@ -22,8 +21,8 @@
     "signatureRequirement": "none"
   },
   "permissions": [
+    "commands.install",
     "languageServer.launch",
-    "backend.launch",
     "process.build",
     "project.generate",
     "debug.launch"
@@ -166,54 +165,34 @@
       "languageID": "c",
       "languageIdentifier": "c",
       "launch": {
-        "kind": "backend",
-        "function": "launch.resolve"
-      }
+        "kind": "systemCommand",
+        "commands": [
+          "clangd"
+        ]
+      },
+      "arguments": [
+        "--log=error",
+        "--background-index=${setting:backgroundIndex}"
+      ],
+      "validationArguments": [
+        "--version"
+      ]
     },
     {
       "languageID": "cpp",
       "languageIdentifier": "cpp",
       "launch": {
-        "kind": "backend",
-        "function": "launch.resolve"
-      }
-    }
-  ],
-  "backend": {
-    "launch": {
-      "kind": "packaged",
-      "path": "bin/backend"
-    },
-    "arguments": []
-  },
-  "toolDefinitions": [
-    {
-      "id": "clangd",
-      "displayName": "clangd",
-      "executableLayouts": [
-        {
-          "path": "bin/clangd"
-        }
-      ],
-      "executables": [
-        {
-          "id": "shell",
-          "kind": "command",
-          "command": "clangd"
-        }
-      ],
-      "version": {
-        "arguments": [
-          "--version"
-        ],
-        "pattern": "(\\d+(?:\\.\\d+)*)"
+        "kind": "systemCommand",
+        "commands": [
+          "clangd"
+        ]
       },
-      "commands": [
-        "clangd"
+      "arguments": [
+        "--log=error",
+        "--background-index=${setting:backgroundIndex}"
       ],
-      "launch": [
-        "${executable}",
-        "${arguments}"
+      "validationArguments": [
+        "--version"
       ]
     }
   ],
@@ -226,7 +205,8 @@
       "default": true,
       "page": {
         "languageID": "cpp"
-      }
+      },
+      "description": "Let clangd index the whole project in the background, so cross-file navigation works before the files are opened. It uses more CPU and disk on large projects."
     },
     {
       "id": "debuggerPath",
@@ -234,7 +214,9 @@
       "scope": "global",
       "effect": "nextRun",
       "default": "",
-      "title": "LLDB DAP executable"
+      "title": "CodeLLDB executable",
+      "description": "The local codelldb program used for debugging. Leave empty to look for codelldb on PATH, then in plugin installation directories.",
+      "placeholder": "Automatic: find codelldb"
     }
   ],
   "buildSystems": [
@@ -263,9 +245,7 @@
           "kind": "packaged",
           "path": "bin/backend"
         },
-        "arguments": [
-          "--build"
-        ],
+        "arguments": [],
         "executesProjectCode": true,
         "mayUseNetwork": true
       },
@@ -435,7 +415,7 @@
   "debugAdapters": [
     {
       "id": "cpp-lldb",
-      "displayName": "LLDB DAP",
+      "displayName": "CodeLLDB",
       "requests": [
         "launch"
       ],
@@ -451,6 +431,9 @@
       ],
       "configurations": {
         "launch": {
+          "arguments": {
+            "terminal": "console"
+          },
           "targetBindings": {
             "program": "target.path",
             "cwd": "target.workingDirectory",
@@ -465,11 +448,125 @@
           "launch": {
             "kind": "systemCommand",
             "commands": [
-              "lldb-dap"
+              "codelldb"
             ]
           }
         },
         "transport": "stdio"
+      },
+      "adapterID": "lldb"
+    }
+  ],
+  "commandInstallers": [
+    {
+      "id": "clangd",
+      "commands": [
+        "clangd"
+      ],
+      "download": {
+        "version": "23.1.0",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-linux-23.1.0.zip",
+            "sha256": "e53b1a96196095faedb7642cf64964f7fb9ad4a0c1f00dd2c172a3d9dcbafdfd",
+            "archive": "zip",
+            "stripPrefix": "clangd_23.1.0"
+          },
+          {
+            "os": "macos",
+            "arch": "arm64",
+            "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip",
+            "sha256": "1082e6638223b785ca2daf0939f13afcd0bb95c84ee9a4bbaff4745365159253",
+            "archive": "zip",
+            "stripPrefix": "clangd_23.1.0"
+          },
+          {
+            "os": "macos",
+            "arch": "x86_64",
+            "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip",
+            "sha256": "1082e6638223b785ca2daf0939f13afcd0bb95c84ee9a4bbaff4745365159253",
+            "archive": "zip",
+            "stripPrefix": "clangd_23.1.0"
+          },
+          {
+            "os": "windows",
+            "arch": "arm64",
+            "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-windows-23.1.0.zip",
+            "sha256": "23412a240756a162e7b98a282f36aa2a23a88db5ce16a0cbc4fef7253768c810",
+            "archive": "zip",
+            "stripPrefix": "clangd_23.1.0"
+          },
+          {
+            "os": "windows",
+            "arch": "x86_64",
+            "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-windows-23.1.0.zip",
+            "sha256": "23412a240756a162e7b98a282f36aa2a23a88db5ce16a0cbc4fef7253768c810",
+            "archive": "zip",
+            "stripPrefix": "clangd_23.1.0"
+          }
+        ]
+      },
+      "mayUseNetwork": true,
+      "timeoutSeconds": 900,
+      "targets": {
+        "managed": {
+          "commandDirectory": "bin"
+        }
+      }
+    },
+    {
+      "id": "codelldb",
+      "commands": [
+        "codelldb"
+      ],
+      "download": {
+        "version": "1.12.3",
+        "artifacts": [
+          {
+            "os": "linux",
+            "arch": "arm64",
+            "url": "https://github.com/vadimcn/codelldb/releases/download/v1.12.3/codelldb-linux-arm64.vsix",
+            "sha256": "0887f67d440554617894266f80706b700907c36b95e6e49d23b95a0e05318101",
+            "archive": "zip"
+          },
+          {
+            "os": "linux",
+            "arch": "x86_64",
+            "url": "https://github.com/vadimcn/codelldb/releases/download/v1.12.3/codelldb-linux-x64.vsix",
+            "sha256": "1cd7f386598022b51a5b93b9ffa23e812b23f519cfe1833384ec4bef4bfd1be1",
+            "archive": "zip"
+          },
+          {
+            "os": "macos",
+            "arch": "arm64",
+            "url": "https://github.com/vadimcn/codelldb/releases/download/v1.12.3/codelldb-darwin-arm64.vsix",
+            "sha256": "2f114a990e1b368dd1dbd33c80c0e719767af2d228391ec0df0571c957f9ac91",
+            "archive": "zip"
+          },
+          {
+            "os": "macos",
+            "arch": "x86_64",
+            "url": "https://github.com/vadimcn/codelldb/releases/download/v1.12.3/codelldb-darwin-x64.vsix",
+            "sha256": "e25cc716b94c62c07fec268ff2785d2b797245b160502baef8b9c970a0c4d8e8",
+            "archive": "zip"
+          },
+          {
+            "os": "windows",
+            "arch": "x86_64",
+            "url": "https://github.com/vadimcn/codelldb/releases/download/v1.12.3/codelldb-win32-x64.vsix",
+            "sha256": "a916e509308dac817732f63ca604a8b93ed29cd16f38a2fa9f0b64ed58e8f51a",
+            "archive": "zip"
+          }
+        ]
+      },
+      "mayUseNetwork": true,
+      "timeoutSeconds": 900,
+      "targets": {
+        "managed": {
+          "commandDirectory": "extension/adapter"
+        }
       }
     }
   ]

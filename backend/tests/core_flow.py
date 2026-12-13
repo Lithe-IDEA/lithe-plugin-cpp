@@ -107,9 +107,9 @@ def flow(ws, p):
         debug = invoke('prepareDebugPlan', **selection_args)
         prepared = build('decodeDebugPreparation', run=selection_args['run'], result=debug)['preparation']
         assert (ws / prepared['program']).is_file()
-        if os.environ.get('LLDB_DAP'):
+        if os.environ.get('CODELLDB'):
             from native_debug import debug_launch
-            debug_launch(os.environ['LLDB_DAP'], ws, prepared)
+            debug_launch(os.environ['CODELLDB'], ws, prepared)
     tests = invoke('testDiscoveryPlan')
     decoded = build('decodeTestDiscovery', result=tests)['discovery']['tests']
     assert len(decoded) == 1, decoded
@@ -148,7 +148,7 @@ for generator in manifest['projectGenerators']:
         shutil.copytree(repo / generator['steps'][0]['source'], ws)
         if not backend.is_file() or not os.access(backend, os.X_OK):
             sys.exit('backend is not an executable file: {}'.format(backend))
-        with sp.Popen([backend, '--build'], cwd=ws, stdin=sp.PIPE, stdout=sp.PIPE, start_new_session=True) as p:
+        with sp.Popen([backend], cwd=ws, stdin=sp.PIPE, stdout=sp.PIPE, start_new_session=True) as p:
             try:
                 signal.signal(signal.SIGALRM, lambda *_: sys.exit('timeout'))
                 signal.alarm(100)
