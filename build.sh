@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 core=${LITHE_CORE:-../Lithe-core-rust}
-pin=7b9c5fdd20532ef0d4f6398679537efc89e58058
+pin=$(<core-revision)
 go_version=1.27.4
 version=$(sed -n 's/^go \([0-9.]*\)$/\1/p' backend/go.mod)
 plugin_version=$(sed -n 's/^  "version": "\([^"]*\)".*/\1/p' plugin.json)
@@ -40,7 +40,7 @@ for os in "${oses[@]}"; do
   cp -R grammars templates l10n icons "$root/"
   cp LICENSE THIRD-PARTY-NOTICES.md "$root/"
   sed "s|bin/backend|bin/backend$suffix|" plugin.json > "$root/plugin.json"
-  CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -buildvcs=false -trimpath -o "$root/bin/backend$suffix" ./backend/cmd/backend
+  CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -buildvcs=false -trimpath -ldflags "-X main.version=$plugin_version" -o "$root/bin/backend$suffix" ./backend/cmd/backend
   out="$id-$plugin_version-$tag.zip"
   (cd "$stage" && COPYFILE_DISABLE=1 zip -q -X -r "$out" "$id" && unzip -tq "$out")
   unzip -Z1 "$stage/$out" > "$scratch/archive-files"

@@ -13,23 +13,25 @@ import (
 	workspacefs "github.com/Lithe-IDEA/lithe-plugin-cpp/internal/workspace"
 )
 
+// Model reads the CMake File API reply; failures are coded plugin errors.
 func Model(workspace, instance string) (lithe.BuildModel, error) {
-	return readModel(workspace, instance, nil)
+	m, err := readModel(workspace, instance, nil)
+	return m, modelError(err)
 }
 
 func readModel(workspace, instance string, deps *lithe.BuildDependencies) (lithe.BuildModel, error) {
 	var m lithe.BuildModel
 	if !filepath.IsAbs(workspace) || !fs.ValidPath(instance) || strings.Contains(instance, "\\") {
-		return m, fs.ErrInvalid
+		return m, errInvalidRoot()
 	}
 	ws, err := os.OpenRoot(workspace)
 	if err != nil {
-		return m, err
+		return m, errInvalidRoot()
 	}
 	defer ws.Close()
 	root, err := ws.OpenRoot(filepath.FromSlash(instance))
 	if err != nil {
-		return m, err
+		return m, errInvalidRoot()
 	}
 	defer root.Close()
 	name := filepath.Base(filepath.Join(workspace, instance))
@@ -93,7 +95,15 @@ func readModel(workspace, instance string, deps *lithe.BuildDependencies) (lithe
 		if len(model.Configurations) == 0 {
 			return m, fs.ErrInvalid
 		}
+		// Multi-config generators (Visual Studio, Xcode, Ninja Multi-Config)
+		// list configurations in no promised order; run and debug want Debug.
 		cfg := model.Configurations[0]
+		for _, c := range model.Configurations {
+			if strings.EqualFold(c.Name, "Debug") {
+				cfg = c
+				break
+			}
+		}
 		if len(cfg.Projects) > 0 {
 			name = cfg.Projects[0].Name
 		}
