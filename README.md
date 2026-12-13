@@ -1,10 +1,10 @@
 # C/C++ Support for Lithe
 
-简体中文 · [English](README.en.md) · [插件版本](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [功能矩阵](docs/feature-matrix.md) · [0.0.1 发行说明](docs/releases/v0.0.1.md)
+简体中文 · [English](README.en.md) · [插件版本](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [功能矩阵](docs/feature-matrix.md) · [0.1.0 发行说明](docs/releases/v0.1.0.md)
 
 在 Lithe Desktop 中编辑 C/C++，发现 CMake 工程目标、运行配置、CTest 测试和 LLDB 调试目标。源码调试需要保留调试符号。
 
-## 构建工具（等待 Core 和桌面端支持）
+## 构建工具（需要包含 Desktop #3041 的构建）
 
 本分支要求 Core 在 `commandInstallers` 1 中支持 `buildProvider: true`，且桌面端将受管命令目录追加到构建提供者 PATH。SDK 固定版本不变，严格校验的旧版会拒绝此清单。在兼容宿主的插件管理中确认安装缺失工具，已有 PATH 命令优先。
 
@@ -32,7 +32,7 @@ CMake 和 Zig 的 wheel 是包含原生工具的 ZIP，安装时无需运行 Pyt
 
 ## 安装与版本
 
-本仓库发布未签名的 0.0.1 预览版。按系统及架构选择 ZIP，在支持插件契约 v0 和清单所需能力的新版 Lithe Desktop 中选择“从磁盘安装”，并检查安装审查列出的程序与权限。已安装本地 0.1.0 开发包的用户请先卸载。
+本仓库发布未签名的 0.1.0 预览版。按系统及架构选择 ZIP，在支持插件契约 v0 和清单所需能力的新版 Lithe Desktop 中选择“从磁盘安装”，并检查安装审查列出的程序与权限。已安装本地 0.1.0 开发包的用户请先卸载。
 
 运行构建任务、测试和目标程序会执行工程代码。只对可信工程授权。
 

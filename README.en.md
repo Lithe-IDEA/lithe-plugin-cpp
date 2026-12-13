@@ -1,10 +1,10 @@
 # C/C++ Support for Lithe
 
-[简体中文](README.md) · English · [Releases](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [Feature matrix](docs/feature-matrix.md) · [v0.0.1 notes](docs/releases/v0.0.1.md)
+[简体中文](README.md) · English · [Releases](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [Feature matrix](docs/feature-matrix.md) · [v0.1.0 notes](docs/releases/v0.1.0.md)
 
 Edit C/C++ in Lithe Desktop and discover CMake targets, run configurations, CTest tests and LLDB debug targets. Keep debug symbols in your build for source debugging.
 
-## Build tools (pending Core and desktop support)
+## Build tools (requires a build containing Desktop #3041)
 
 This branch requires a Core that accepts `buildProvider: true` on `commandInstallers` 1 and a desktop that appends managed command directories to the provider PATH. The SDK pin stays unchanged. Older strict validators reject this manifest. On a compatible host, confirm missing tools in plugin management. Existing PATH commands take precedence.
 
@@ -32,7 +32,7 @@ Upstream publishes no clangd for Linux arm64 and no CodeLLDB for Windows arm64. 
 
 ## Install and compatibility
 
-This repository publishes unsigned v0.0.1 previews. Choose a ZIP for your OS and architecture, then use Install from Disk in a recent Lithe Desktop supporting plugin contract v0 and the manifest's required capabilities. Review the programs and permissions in the install review. Uninstall any locally built 0.1.0 package first.
+This repository publishes unsigned v0.1.0 previews. Choose a ZIP for your OS and architecture, then use Install from Disk in a recent Lithe Desktop supporting plugin contract v0 and the manifest's required capabilities. Review the programs and permissions in the install review. Uninstall any locally built 0.1.0 package first.
 
 Build tasks, tests and run targets execute project code. Only grant execution permission to trusted projects.
 
