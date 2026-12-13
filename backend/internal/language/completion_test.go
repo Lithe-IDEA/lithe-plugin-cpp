@@ -15,6 +15,43 @@ import (
 	"time"
 )
 
+// manifestArguments returns the cpp server's declared arguments with each
+// ${setting:<id>} replaced by the setting's default, as the host expands them.
+func manifestArguments(t *testing.T) []string {
+	data, err := os.ReadFile("../../../plugin.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifest struct {
+		LanguageServers []struct {
+			LanguageID string
+			Arguments  []string
+		}
+		Settings []struct {
+			ID      string
+			Default any
+		}
+	}
+	if err = json.Unmarshal(data, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	var pairs []string
+	for _, setting := range manifest.Settings {
+		pairs = append(pairs, "${setting:"+setting.ID+"}", fmt.Sprint(setting.Default))
+	}
+	for _, server := range manifest.LanguageServers {
+		if server.LanguageID == "cpp" {
+			args := make([]string, len(server.Arguments))
+			for i, argument := range server.Arguments {
+				args[i] = strings.NewReplacer(pairs...).Replace(argument)
+			}
+			return args
+		}
+	}
+	t.Fatal("no cpp language server")
+	return nil
+}
+
 // Direct stdio smoke test, independent of the desktop's private state.
 func TestCompletion(t *testing.T) {
 	server := os.Getenv("LSP_BIN")
@@ -23,11 +60,7 @@ func TestCompletion(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	plan, err := Resolve([]byte(`{"serverID":"cpp"}`), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	cmd := exec.CommandContext(ctx, server, plan.(map[string]any)["arguments"].([]string)...)
+	cmd := exec.CommandContext(ctx, server, manifestArguments(t)...)
 	cmd.Dir = t.TempDir()
 	cmd.WaitDelay = time.Second
 	in, err := cmd.StdinPipe()

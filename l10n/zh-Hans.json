@@ -1,10 +1,13 @@
 {
   "settings": {
     "backgroundIndex": {
-      "title": "后台索引（重启语言服务生效）"
+      "title": "后台索引（重启语言服务生效）",
+      "description": "让 clangd 在后台为整个项目建索引，文件未打开也能跨文件跳转。大项目上会占用更多 CPU 和磁盘。"
     },
     "debuggerPath": {
-      "title": "LLDB DAP 可执行文件"
+      "title": "CodeLLDB 可执行文件",
+      "description": "调试使用的本机 codelldb 程序。留空时先在 PATH 中查找 codelldb，再查找插件记录的安装目录。",
+      "placeholder": "自动：查找 codelldb"
     }
   },
   "runConfigurationTypes": {

@@ -2,7 +2,18 @@
 
 [简体中文](README.md) · English · [Releases](https://github.com/Lithe-IDEA/lithe-plugin-cpp/releases) · [Feature matrix](docs/feature-matrix.md) · [v0.0.1 notes](docs/releases/v0.0.1.md)
 
-Edit C/C++ in Lithe Desktop and discover CMake targets, run configurations, CTest tests and LLDB debug targets. Configure CMake, CTest, LLDB DAP, compilers and debug symbols in the host environment.
+Edit C/C++ in Lithe Desktop and discover CMake targets, run configurations, CTest tests and LLDB debug targets. Configure CMake, CTest, compilers and debug symbols in the host environment.
+
+## Language server and debugger
+
+Editing uses clangd and debugging uses [CodeLLDB](https://github.com/vadimcn/codelldb). Both are looked up on PATH first. When one is missing, plugin management offers to install it. After you confirm, the host downloads the official archive pinned in the manifest, checks its SHA-256 and extracts it into a directory the host manages for this plugin, never into the plugin package or the app bundle; the directory is removed with the plugin.
+
+| Command | Version | Platforms offered |
+|---|---|---|
+| `clangd` | 23.1.0 ([clangd/clangd](https://github.com/clangd/clangd/releases/tag/23.1.0)) | macOS arm64/x64 (universal binary), Linux x64, Windows x64/arm64 (arm64 runs the x64 build) |
+| `codelldb` | 1.12.3 ([vadimcn/codelldb](https://github.com/vadimcn/codelldb/releases/tag/v1.12.3)) | macOS arm64/x64, Linux x64/arm64, Windows x64 |
+
+Upstream publishes no clangd for Linux arm64 and no CodeLLDB for Windows arm64. On those platforms, put them on PATH yourself, or choose the CodeLLDB executable in settings.
 
 ## Install and compatibility
 
@@ -20,11 +31,11 @@ New Project offers offline C and C++ CMake CLI starters.
 
 ## Backend layout
 
-`backend/cmd/backend` selects the protocol mode and registers providers. `backend/internal/cmake` parses the File API and creates tasks and targets. `backend/internal/process` manages child processes; `backend/internal/workspace` confines workspace file reads. The Go module is isolated under `backend/`; templates, grammars and localization live in `templates/`, `grammars/` and `l10n/`.
+`backend/cmd/backend` registers the CMake build provider; the host starts clangd and codelldb from the manifest. `backend/internal/cmake` parses the File API and creates tasks and targets. `backend/internal/process` manages child processes; `backend/internal/workspace` confines workspace file reads. The Go module is isolated under `backend/`; templates, grammars and localization live in `templates/`, `grammars/` and `l10n/`.
 
 ## Build, test and reproduce
 
-Requires Go 1.27.4, Git, Bash, zip and unzip. Optional: CMake, CTest, a C/C++ compiler, clangd and lldb-dap.
+Requires Go 1.27.4, Git, Bash, zip and unzip. Optional: CMake, CTest, a C/C++ compiler, clangd and codelldb.
 
 Run from the repository root. Check out Core to a sibling directory first:
 
@@ -50,4 +61,4 @@ Host Core integration needs a built backend executable and Core shared library (
 python3 -B backend/tests/core_flow.py "$PWD/dist/backend" /absolute/path/to/liblithe_core.dylib
 ```
 
-For local integration tests, set `LSP_BIN` to clangd and run `go test ./backend/internal/language -run TestCompletion`. Set `TEST_TOOL=1` for a configured CMake/CTest project, then run `go test ./backend/internal/cmake -run 'Test(Project|ToolIntegration)'`. Set `LLDB_DAP` to the lldb-dap executable to include the DAP launch flow in the Host Core test.
+For local integration tests, set `LSP_BIN` to clangd and run `go test ./backend/internal/language -run TestCompletion`. Set `TEST_TOOL=1` for a configured CMake/CTest project, then run `go test ./backend/internal/cmake -run 'Test(Project|ToolIntegration)'`. The test reads clangd's arguments from the manifest and expands them with the settings' defaults. Set `CODELLDB` to the codelldb executable (`extension/adapter/codelldb` of the extracted archive) to include the DAP launch flow in the Host Core test.
